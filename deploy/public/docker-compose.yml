@@ -47,7 +47,17 @@ services:
   cloudflared:
     profiles: [tunnel]
     image: cloudflare/cloudflared:2026.10.4
-    command: ["tunnel", "--no-autoupdate", "run"]
+    # Its metrics, on its own localhost: /ready there says whether the tunnel
+    # is connected, which the health check asks
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    # Unhealthy after about two minutes without a connection to Cloudflare;
+    # Docker only reports it
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
     env_file: ${PUBLIC_ROOT:?}/tunnel.env
     # Resolvers on the internet: the firewall keeps it off the home
     # network's DNS server and the tailnet's
