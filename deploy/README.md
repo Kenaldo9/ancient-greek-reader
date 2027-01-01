@@ -297,7 +297,9 @@ below may differ):
    It asks for the token (nothing shows as you paste), keeps it in
    `public/tunnel.env`, loads and checks the firewall, and starts
    `cloudflared`. `tunnel.sh status` shows its connections to Cloudflare.
-   From then on deploys and publishes keep it running.
+   From then on deploys and publishes keep it running. `docker ps` shows it
+   as `healthy` while it is connected (a health check, every 30 seconds),
+   and `unhealthy` after about two minutes without a connection.
 5. `[GITHUB]` The outside check
    ([site-check.yml](../.github/workflows/site-check.yml),
    [check_site.py](public/check_site.py)), after every deploy and hourly
